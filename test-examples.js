@@ -15,16 +15,17 @@ const la = require('lazy-ass')
 const is = require('check-more-types')
 const debug = require('debug')('cypress-example-recipes')
 
-// to run "npm run test:ci:chrome" scripts in each example
-// run this script with "--chrome" CLI flag
+// To run "npm run test:ci:<browser>" scripts in each example
+// run this script with "--browser <name>".
+//
+// Legacy flags (--chrome|--brave|--firefox) are still supported for backwards
+// compatibility.
 const args = arg({
   '--chrome': Boolean,
   '--brave': Boolean,
   '--firefox': Boolean,
   '--chunk': Number,
   '--total-chunks': Number,
-  // TODO switch from separate --chrome|--brave|--firefox
-  // to using "--browser chrome" or "--browser firefox" argument
   '--browser': String,
   '--headless': Boolean,
   '--record': Boolean,
@@ -35,23 +36,24 @@ args['--chunk'] = args['--chunk'] || 0
 args['--total-chunks'] = args['--total-chunks'] || 1
 console.log('args', args)
 
+// normalize legacy browser flags into "--browser".
+if (!args['--browser']) {
+  if (args['--chrome']) args['--browser'] = 'chrome'
+
+  if (args['--brave']) args['--browser'] = 'brave'
+
+  if (args['--firefox']) args['--browser'] = 'firefox'
+}
+
 // default NPM script name
 let scriptName = 'test:ci'
 
-if (args['--chrome']) {
+if (args['--browser']) {
+  scriptName = `test:ci:${args['--browser']}`
+
   if (args['--headless']) {
-    scriptName = 'test:ci:chrome:headless'
-  } else {
-    scriptName = 'test:ci:chrome'
+    scriptName += ':headless'
   }
-}
-
-if (args['--brave']) {
-  scriptName = 'test:ci:brave'
-}
-
-if (args['--firefox']) {
-  scriptName = 'test:ci:firefox'
 }
 
 if (args['--record']) {
